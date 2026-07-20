@@ -2,7 +2,7 @@
 ; To compile: open this file in Inno Setup or run ISCC.exe installer.iss
 
 #define MyAppName "GitCalendar"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "Rafael"
 #define MyAppExeName "GitCalendar.exe"
 #define MyAppDescription "Visualize Git commit history across repositories in a calendar view"

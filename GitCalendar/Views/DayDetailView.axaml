@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GitCalendar.ViewModels"
+             xmlns:m="using:GitCalendar.Models"
+             x:Class="GitCalendar.Views.DayDetailView"
+             x:DataType="vm:DayDetailViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.RepoCard">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style Selector="Border.RepoCardHeader">
+            <Setter Property="Background" Value="{DynamicResource SemiColorBackground2}" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="6,6,0,0" />
+        </Style>
+        <Style Selector="TextBlock.Sha">
+            <Setter Property="FontFamily" Value="Cascadia Code,Cascadia Mono,Consolas,monospace" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
+        </Style>
+        <Style Selector="Border.AuthorChip">
+            <Setter Property="Background" Value="{DynamicResource SemiColorFill0}" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="8,2" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+
+        <!-- Header -->
+        <Border DockPanel.Dock="Top"
+                Padding="0,4,0,12">
+            <TextBlock Text="{Binding HeaderText}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Opacity="0.85" />
+        </Border>
+
+        <!-- Empty state -->
+        <Border IsVisible="{Binding !HasContent}"
+                Padding="32,40"
+                CornerRadius="6"
+                Background="{DynamicResource SemiColorBackground1}"
+                BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="1"
+                VerticalAlignment="Top">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                <TextBlock Text="No commits to show"
+                           FontSize="13"
+                           Opacity="0.7"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Click a colored cell in the heatmap above, or relax the sidebar filters."
+                           FontSize="12"
+                           Opacity="0.45"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Grouped commit cards -->
+        <ScrollViewer IsVisible="{Binding HasContent}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:RepoCommitGroup">
+                        <Border Classes="RepoCard">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Classes="RepoCardHeader">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right"
+                                                   Text="{Binding Commits.Count, StringFormat='{}{0} commit(s)'}"
+                                                   Opacity="0.55"
+                                                   FontSize="12"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding RepoName}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="13"
+                                                   Foreground="{DynamicResource SemiColorPrimary}"
+                                                   VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Commits}" Padding="14,6,14,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="m:GitCommitInfo">
+                                            <Grid ColumnDefinitions="60,*,Auto,Auto"
+                                                  ColumnSpacing="12"
+                                                  Margin="0,4">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Sha}"
+                                                           Classes="Sha"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Message}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center" />
+                                                <Border Grid.Column="2" Classes="AuthorChip" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Author}" FontSize="11" />
+                                                </Border>
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding Date, StringFormat='{}{0:HH:mm}'}"
+                                                           Opacity="0.45"
+                                                           FontSize="11"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+    </DockPanel>
+</UserControl>

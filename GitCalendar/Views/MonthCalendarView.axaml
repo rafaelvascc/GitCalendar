@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:GitCalendar.Models"
+             xmlns:conv="using:GitCalendar.Converters"
+             x:Class="GitCalendar.Views.MonthCalendarView"
+             x:DataType="m:MonthCalendar">
+
+    <UserControl.Resources>
+        <conv:HeatmapTierToBrushConverter x:Key="TierToBrush" />
+        <conv:HeatmapTierToTextBrushConverter x:Key="TierToTextBrush" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.WeekdayHeader">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,2,0,4" />
+        </Style>
+
+        <Style Selector="Button.DayCell">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Margin" Value="1.5" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Fill"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.DayCell:pointerover /template/ Border#PART_Fill">
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+        <Style Selector="Button.DayCell.padding">
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Opacity" Value="0.3" />
+        </Style>
+        <Style Selector="Button.DayCell.today /template/ Border#PART_Fill">
+            <Setter Property="BoxShadow" Value="0 0 0 1 #80FFFFFF" />
+        </Style>
+        <Style Selector="Button.DayCell.selected /template/ Border#PART_Fill">
+            <Setter Property="BoxShadow" Value="0 0 0 2 #FF7C3AED" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel HorizontalAlignment="Center">
+        <ItemsControl ItemsSource="{Binding WeekdayHeaders}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" Columns="7" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Classes="WeekdayHeader" Text="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ItemsControl ItemsSource="{Binding Days}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="6" Columns="7" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="m:DayActivity">
+                    <Button Classes="DayCell"
+                            Classes.padding="{Binding IsPadding}"
+                            Classes.today="{Binding IsToday}"
+                            Classes.selected="{Binding IsSelected}"
+                            Background="{Binding Tier, Converter={StaticResource TierToBrush}}"
+                            Foreground="{Binding Tier, Converter={StaticResource TierToTextBrush}}"
+                            Click="DayClick">
+                        <TextBlock Text="{Binding Day}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{Binding $parent[Button].Foreground}" />
+                        <ToolTip.Tip>
+                            <StackPanel Spacing="2" IsVisible="{Binding !IsPadding}">
+                                <TextBlock Text="{Binding Date, StringFormat='{}{0:ddd, MMM d, yyyy}'}"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Count, StringFormat='{}{0:N0} commit(s)'}"
+                                           Opacity="0.7" />
+                            </StackPanel>
+                        </ToolTip.Tip>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,228 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:GitCalendar.ViewModels"
+        xmlns:views="using:GitCalendar.Views"
+        mc:Ignorable="d"
+        x:Class="GitCalendar.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="GitCalendar"
+        Width="1180" Height="780"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        TransparencyLevelHint="Mica,AcrylicBlur,Blur">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.SectionHeader">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="Button.NavStep">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Padding" Value="0,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Draggable title bar (window has no system title bar because the
+             client area is extended to the decorations) -->
+        <Border DockPanel.Dock="Top"
+                Height="32"
+                Background="Transparent"
+                PointerPressed="TitleBarPointerPressed">
+            <TextBlock Text="GitCalendar"
+                       VerticalAlignment="Center"
+                       Margin="14,0,0,0"
+                       FontSize="12"
+                       Opacity="0.7"
+                       IsHitTestVisible="False" />
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SemiColorBackground1}"
+                BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="0,1,0,0"
+                Padding="14,6">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Content="🌓"
+                        Classes="Tertiary"
+                        ToolTip.Tip="Toggle theme"
+                        Command="{Binding ToggleThemeCommand}"
+                        Padding="8,2" />
+                <TextBlock Text="{Binding StatusText}" Opacity="0.75" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Sidebar + main split -->
+        <Grid ColumnDefinitions="280,Auto,*">
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SemiColorBackground1}"
+                    BorderBrush="{DynamicResource SemiColorBorder}"
+                    BorderThickness="0,0,1,0">
+                <ScrollViewer Padding="16,28,16,16">
+                    <StackPanel Spacing="18">
+
+                        <!-- FOLDER -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="SectionHeader" Text="FOLDER" />
+                            <TextBox Text="{Binding Sidebar.FolderPath, Mode=TwoWay}"
+                                     Watermark="Path containing git repos" />
+                            <Grid ColumnDefinitions="*,8,Auto">
+                                <Button Grid.Column="0"
+                                        Content="Browse"
+                                        Click="BrowseClick"
+                                        HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="2"
+                                        Content="↻"
+                                        ToolTip.Tip="Re-scan"
+                                        Command="{Binding ScanCommand}"
+                                        Width="36" />
+                            </Grid>
+                            <ProgressBar IsIndeterminate="True"
+                                         IsVisible="{Binding IsScanning}"
+                                         Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <Separator Opacity="0.3" />
+
+                        <!-- CALENDAR (month / year nav + the actual mini-month grid) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="SectionHeader" Text="CALENDAR" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+                                <Button Grid.Column="0"
+                                        Classes="NavStep"
+                                        Content="◀"
+                                        Command="{Binding YearCalendar.PreviousMonthCommand}"
+                                        ToolTip.Tip="Previous month" />
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding YearCalendar.MonthOptions}"
+                                          SelectedIndex="{Binding YearCalendar.SelectedMonthIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate DataType="vm:MonthOption">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2"
+                                          ItemsSource="{Binding YearCalendar.AvailableYears}"
+                                          SelectedIndex="{Binding YearCalendar.SelectedYearIndex, Mode=TwoWay}"
+                                          Width="80" />
+                                <Button Grid.Column="3"
+                                        Classes="NavStep"
+                                        Content="▶"
+                                        Command="{Binding YearCalendar.NextMonthCommand}"
+                                        ToolTip.Tip="Next month" />
+                            </Grid>
+                            <views:MonthCalendarView DataContext="{Binding YearCalendar.CurrentMonth}"
+                                                     HorizontalAlignment="Center"
+                                                     Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <Separator Opacity="0.3" />
+
+                        <!-- REPOSITORIES (collapsible) -->
+                        <Expander IsExpanded="True">
+                            <Expander.Header>
+                                <DockPanel LastChildFill="False">
+                                    <TextBlock Classes="SectionHeader" Text="REPOSITORIES" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Right"
+                                               Text="{Binding Sidebar.Repos.Count}"
+                                               Opacity="0.5"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Expander.Header>
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <TextBox Text="{Binding Sidebar.RepoSearch, Mode=TwoWay}"
+                                         Watermark="Search repositories…" />
+                                <CheckBox Content="All repositories"
+                                          IsChecked="{Binding Sidebar.AllReposSelected, Mode=TwoWay}"
+                                          FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding Sidebar.Repos}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:FilterItem">
+                                            <CheckBox Content="{Binding Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      IsVisible="{Binding IsVisible}"
+                                                      Margin="14,2,0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- AUTHORS (collapsible) -->
+                        <Expander IsExpanded="True">
+                            <Expander.Header>
+                                <DockPanel LastChildFill="False">
+                                    <TextBlock Classes="SectionHeader" Text="AUTHORS" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Right"
+                                               Text="{Binding Sidebar.Authors.Count}"
+                                               Opacity="0.5"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Expander.Header>
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <TextBox Text="{Binding Sidebar.AuthorSearch, Mode=TwoWay}"
+                                         Watermark="Search authors…" />
+                                <CheckBox Content="All authors"
+                                          IsChecked="{Binding Sidebar.AllAuthorsSelected, Mode=TwoWay}"
+                                          FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding Sidebar.Authors}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:FilterItem">
+                                            <CheckBox Content="{Binding Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      IsVisible="{Binding IsVisible}"
+                                                      Margin="14,2,0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Expander>
+
+                        <Separator Opacity="0.3" />
+
+                        <!-- MESSAGE -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="SectionHeader" Text="MESSAGE" />
+                            <TextBox Text="{Binding Sidebar.MessageFilter, Mode=TwoWay}"
+                                     Watermark="Filter by commit message…" />
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="1"
+                          ResizeDirection="Columns"
+                          Background="{DynamicResource SemiColorBorder}" />
+
+            <!-- Main content: just the day detail (calendar lives in the sidebar now) -->
+            <Border Grid.Column="2"
+                    Background="{DynamicResource SemiColorBackground0}"
+                    Padding="24,28,24,16">
+                <views:DayDetailView DataContext="{Binding DayDetail}" />
+            </Border>
+
+        </Grid>
+    </DockPanel>
+</Window>
